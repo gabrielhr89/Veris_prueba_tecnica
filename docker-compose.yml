@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: reportes
+      POSTGRES_USER: reportes
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      DEMO_PASSWORD: ${DEMO_PASSWORD}
+    ports:
+      - "127.0.0.1:15434:5432"
+    volumes:
+      - datos_pg:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d
+
+  # Imitación de SQS: la cola de solicitudes.
+  cola:
+    image: softwaremill/elasticmq-native:1.6.11
+    ports:
+      - "127.0.0.1:9324:9324"
+    volumes:
+      - ./infra/elasticmq.conf:/opt/elasticmq.conf
+
+  # Imitación de S3: donde se guardan los archivos.
+  almacen:
+    image: adobe/s3mock:4.7.0
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: reportes
+    ports:
+      - "127.0.0.1:9090:9090"
+
+  # Correo de prueba (hace de SES). Los correos se ven en http://localhost:8025
+  correo:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  datos_pg:

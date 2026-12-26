@@ -1,0 +1,42 @@
+                                                                                QUERY PLAN                                                                                 
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Incremental Sort  (cost=6476.35..6478.18 rows=145 width=370) (actual time=15.677..16.627 rows=35 loops=1)
+   Sort Key: c.nombre, (to_char((date_trunc('month'::text, (o.fecha_orden)::timestamp with time zone)), 'YYYY-MM'::text))
+   Presorted Key: c.nombre
+   Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 28kB  Peak Memory: 28kB
+   Buffers: shared hit=3402
+   ->  Finalize GroupAggregate  (cost=6448.89..6471.14 rows=145 width=370) (actual time=14.803..16.581 rows=35 loops=1)
+         Group Key: c.nombre, (date_trunc('month'::text, (o.fecha_orden)::timestamp with time zone))
+         Buffers: shared hit=3402
+         ->  Gather Merge  (cost=6448.89..6464.99 rows=120 width=342) (actual time=14.703..16.438 rows=105 loops=1)
+               Workers Planned: 2
+               Workers Launched: 2
+               Buffers: shared hit=3402
+               ->  Partial GroupAggregate  (cost=5448.87..5451.12 rows=60 width=342) (actual time=11.787..12.460 rows=35 loops=3)
+                     Group Key: c.nombre, (date_trunc('month'::text, (o.fecha_orden)::timestamp with time zone))
+                     Buffers: shared hit=3402
+                     ->  Sort  (cost=5448.87..5449.02 rows=60 width=276) (actual time=11.773..11.888 rows=3126 loops=3)
+                           Sort Key: c.nombre, (date_trunc('month'::text, (o.fecha_orden)::timestamp with time zone))
+                           Sort Method: quicksort  Memory: 340kB
+                           Buffers: shared hit=3402
+                           Worker 0:  Sort Method: quicksort  Memory: 295kB
+                           Worker 1:  Sort Method: quicksort  Memory: 313kB
+                           ->  Hash Join  (cost=8.17..5447.10 rows=60 width=276) (actual time=0.070..10.367 rows=3126 loops=3)
+                                 Hash Cond: (o.convenio_id = c.id)
+                                 Buffers: shared hit=3370
+                                 ->  Parallel Seq Scan on orden o  (cost=0.00..5417.33 rows=7855 width=14) (actual time=0.009..9.196 rows=6216 loops=3)
+                                       Filter: (((estado)::text = 'PEN'::text) AND (fecha_orden >= (CURRENT_DATE - '6 mons'::interval)))
+                                       Rows Removed by Filter: 77117
+                                       Buffers: shared hit=3334
+                                 ->  Hash  (cost=8.16..8.16 rows=1 width=262) (actual time=0.020..0.021 rows=5 loops=3)
+                                       Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                       Buffers: shared hit=8
+                                       ->  Index Scan using uq_convenio_nombre on convenio c  (cost=0.14..8.16 rows=1 width=262) (actual time=0.012..0.014 rows=5 loops=3)
+                                             Index Cond: (empresa_id = 1)
+                                             Buffers: shared hit=8
+ Planning:
+   Buffers: shared hit=296
+ Planning Time: 0.614 ms
+ Execution Time: 16.811 ms
+(38 rows)
+

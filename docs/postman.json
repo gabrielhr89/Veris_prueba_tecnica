@@ -1,0 +1,175 @@
+{
+  "info": {
+    "name": "Solicitudes de reporte",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "usuario",
+      "value": "ana.demo"
+    },
+    {
+      "key": "clave",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Login",
+      "request": {
+        "method": "POST",
+        "url": "{{url}}/v1/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"{{usuario}}\",\n  \"clave\": \"{{clave}}\"\n}"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('token', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Convenios",
+      "request": {
+        "method": "GET",
+        "url": "{{url}}/v1/convenios"
+      }
+    },
+    {
+      "name": "3. Estados",
+      "request": {
+        "method": "GET",
+        "url": "{{url}}/v1/estados"
+      }
+    },
+    {
+      "name": "4. Consultar solicitudes",
+      "request": {
+        "method": "GET",
+        "url": "{{url}}/v1/solicitudes?page=0&size=10"
+      }
+    },
+    {
+      "name": "5. Crear solicitud",
+      "request": {
+        "method": "POST",
+        "url": "{{url}}/v1/solicitudes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"convenioId\": 1,\n  \"fechaDesde\": \"2026-10-01\",\n  \"fechaHasta\": \"2026-11-30\",\n  \"destinatarios\": [\n    \"prueba@empresa.test\"\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.json().id) pm.collectionVariables.set('id', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Ver solicitud",
+      "request": {
+        "method": "GET",
+        "url": "{{url}}/v1/solicitudes/{{id}}"
+      }
+    },
+    {
+      "name": "7. Editar solicitud",
+      "request": {
+        "method": "PUT",
+        "url": "{{url}}/v1/solicitudes/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"convenioId\": 1,\n  \"fechaDesde\": \"2026-10-01\",\n  \"fechaHasta\": \"2026-11-30\",\n  \"destinatarios\": [\n    \"prueba@empresa.test\"\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "8. Generar reporte",
+      "request": {
+        "method": "POST",
+        "url": "{{url}}/v1/solicitudes/{{id}}/generacion"
+      }
+    },
+    {
+      "name": "9. Descargar archivo",
+      "request": {
+        "method": "GET",
+        "url": "{{url}}/v1/solicitudes/{{id}}/descarga"
+      }
+    },
+    {
+      "name": "10. Anular solicitud",
+      "request": {
+        "method": "PATCH",
+        "url": "{{url}}/v1/solicitudes/{{id}}/anulacion",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"motivo\": \"Creada por error\"\n}"
+        }
+      }
+    }
+  ]
+}

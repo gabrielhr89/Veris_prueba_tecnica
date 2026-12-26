@@ -1,0 +1,54 @@
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h1 class="h5 mb-0 text-primary">Solicitudes de reporte</h1>
+  <app-boton variante="acento" (pulsar)="formulario.set({ solicitud: null })">Nueva solicitud</app-boton>
+</div>
+
+<form class="card card-body py-2 mb-2" [formGroup]="filtros" (ngSubmit)="consultar()">
+  <div class="row g-2 align-items-end">
+    <app-campo class="col-md" etiqueta="Creada desde" tipo="date" [control]="filtros.controls.fechaDesde" />
+    <app-campo class="col-md" etiqueta="Creada hasta" tipo="date" [control]="filtros.controls.fechaHasta"
+               [errorExtra]="errorFiltroFechas()" />
+    <app-campo class="col-md" etiqueta="Convenio" tipo="select" [opciones]="opcionesConvenio()"
+               [control]="filtros.controls.convenioId" />
+    <app-campo class="col-md" etiqueta="Estado" tipo="select" [opciones]="opcionesEstado()"
+               [control]="filtros.controls.estado" />
+    <div class="col-md-auto d-flex gap-2">
+      <app-boton tipo="submit" [cargando]="cargando()" textoCargando="Consultando…">Consultar</app-boton>
+      <app-boton variante="borde" (pulsar)="limpiar()">Limpiar</app-boton>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <app-tabla [columnas]="columnas" [filas]="filas()" [total]="total()" [pagina]="pagina()"
+             [tamanio]="tamanio()" [cargando]="cargando()" textoCargando="Cargando solicitudes…"
+             [error]="error()" (cambioPagina)="irAPagina($event)" (cambioTamanio)="cambiarTamanio($event)"
+             (reintentar)="cargar()">
+    <ng-template let-s>
+      <div class="d-inline-flex gap-1">
+        <app-boton variante="borde" (pulsar)="detalleId.set(s.id)">Ver</app-boton>
+        <app-boton variante="borde" [deshabilitado]="!editable(s)"
+                   (pulsar)="formulario.set({ solicitud: s })">Editar</app-boton>
+        @if (s.estado === 'GEN') {
+          <app-boton variante="acento" (pulsar)="descargar(s)">Descargar</app-boton>
+        } @else {
+          <app-boton variante="acento" [deshabilitado]="!editable(s)" [cargando]="ocupadas().includes(s.id)"
+                     textoCargando="Enviando…" (pulsar)="generar(s)">Generar</app-boton>
+        }
+        <app-boton variante="peligro" [deshabilitado]="!anulable(s) || ocupadas().includes(s.id)"
+                   (pulsar)="anular(s)">Anular</app-boton>
+      </div>
+    </ng-template>
+  </app-tabla>
+</div>
+
+@if (procesando()) {
+  <app-spinner [texto]="procesando()" [pantalla]="true" />
+}
+@if (formulario(); as f) {
+  <app-solicitud-formulario [solicitud]="f.solicitud" [convenios]="convenios()"
+                            (cerrar)="formulario.set(null)" (guardado)="guardado()" />
+}
+@if (detalleId(); as id) {
+  <app-solicitud-detalle [id]="id" (cerrar)="detalleId.set(null)" />
+}

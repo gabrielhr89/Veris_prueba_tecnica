@@ -1,0 +1,8 @@
+# Claves: nunca se suben
+.env
+
+# Archivos que se generan solos
+backend/target/
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/

@@ -1,0 +1,32 @@
+spring:
+  # Correo de prueba (Mailpit). Con tiempo máximo para no quedarse colgado.
+  mail:
+    host: localhost
+    port: 1025
+    properties:
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+  config:
+    # Lee el .env de la carpeta principal, se ejecute desde la raíz o desde backend.
+    import: "optional:file:.env[.properties],optional:file:../.env[.properties]"
+  datasource:
+    url: jdbc:postgresql://localhost:15434/reportes
+    username: reportes
+    password: ${POSTGRES_PASSWORD}
+
+server:
+  port: 8080
+
+app:
+  # Secreto para firmar los tokens: mínimo 32 caracteres, va en el .env.
+  jwt-secreto: ${JWT_SECRET}
+  # Único origen que puede llamar a la API desde el navegador.
+  cors-origen: http://localhost:4200
+  # Cola SQS. En local es ElasticMQ; en AWS se quita esta dirección.
+  cola-direccion: http://localhost:9324
+  cola-nombre: solicitudes
+  # Almacén S3. En local es S3Mock.
+  almacen-direccion: http://localhost:9090
+  almacen-bucket: reportes
+  # Solicitud automática: último día del mes a las 23:00.
+  cron-mensual: "0 0 23 L * *"

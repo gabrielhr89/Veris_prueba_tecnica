@@ -1,0 +1,31 @@
+// Estilos base de la plantilla CoreUI, con los colores de la prueba.
+@use "@coreui/coreui/scss/coreui" as * with (
+  $primary: #161d49,
+  $enable-deprecation-messages: false
+);
+
+// Estilos del diseño de la plantilla.
+@use "theme";
+@use "scrollbar";
+
+:root {
+  --azul: #161d49;
+  --naranja: #f86a1e;
+}
+
+.sidebar { --cui-sidebar-bg: var(--azul); }
+
+.btn-acento {
+  --cui-btn-color: #fff;
+  --cui-btn-bg: var(--naranja);
+  --cui-btn-border-color: var(--naranja);
+  --cui-btn-hover-color: #fff;
+  --cui-btn-hover-bg: #d9560f;
+  --cui-btn-hover-border-color: #d9560f;
+  --cui-btn-active-color: #fff;
+  --cui-btn-active-bg: #d9560f;
+  --cui-btn-active-border-color: #d9560f;
+  --cui-btn-disabled-color: #fff;
+  --cui-btn-disabled-bg: var(--naranja);
+  --cui-btn-disabled-border-color: var(--naranja);
+}
